@@ -3,6 +3,7 @@ using GeniBag_API.Infra;
 
 using GeniBag_API.ServiceRepository.ChangePasswordRepository;
 using GeniBag_API.ServiceRepository.ClientCompaniesRepository;
+using GeniBag_API.ServiceRepository.DashboardRepository;
 using GeniBag_API.ServiceRepository.IndustryRepository;
 using GeniBag_API.ServiceRepository.JobOpeningsRepository;
 using GeniBag_API.ServiceRepository.KeySkillsRepository;
@@ -112,6 +113,7 @@ builder.Services.AddScoped<IKeySkillsRepository, KeySkillsRepository>();
 builder.Services.AddScoped<IIndustryRepository, IndustryRepository>();
 builder.Services.AddScoped<IClientCompaniesRepository, ClientCompaniesRepository>();
 builder.Services.AddScoped<IJobOpeningsRepository, JobOpeningsRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ValidationService>();
 
 

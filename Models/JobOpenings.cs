@@ -56,6 +56,7 @@ namespace GeniBag_API.Models
       
 
         public string? Employee_Type_Text { get; set; }
+        public string? ClientCompanyName { get; set; }
         public string? KeySkill_Name { get; set; }
         public string? SubKeySkill_Name { get; set; }
         public string? Proirity_Text { get; set; }
