@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public class ChangePassword
     {

@@ -1,8 +1,8 @@
-﻿using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 using System.ComponentModel.DataAnnotations.Schema;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class Role : EntityBase
     {
@@ -13,5 +13,7 @@ namespace GeniBag_API.Models
         public bool? IsDeleted { get; set; }
         public bool? IsAdmin { get; set; }
         public string? SelectedMenu { get; set; }
+        public string? SelectedMenuIds { get; set; }
+        public string? SelectedMenu_Ids { get; set; }
     }
 }

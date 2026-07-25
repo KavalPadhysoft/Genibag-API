@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.JobOpeningsRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.JobOpeningsRepository;
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
+namespace GenieBagSolution.ServiceRepository.JobOpeningsRepository
 {
     public class JobOpeningsRepository : IJobOpeningsRepository
     {
@@ -67,6 +67,9 @@ namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
                     new SqlParameter("No_Of_Vacancies",
                         jobOpening.No_Of_Vacancies),
 
+                    new SqlParameter("Full_fill_no",
+                        (object?)jobOpening.Full_fill_no ?? DBNull.Value),
+
                     new SqlParameter("Job_Location",
                         (object?)jobOpening.Job_Location ?? DBNull.Value),
 
@@ -100,6 +103,20 @@ namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
                     new SqlParameter("Job_Description",
                         (object?)jobOpening.Job_Description ?? DBNull.Value),
 
+                    new SqlParameter("Job_Description_File", SqlDbType.VarBinary, -1)
+                    {
+                        Value = (object?)jobOpening.Job_Description_File ?? DBNull.Value
+                    },
+
+                    new SqlParameter("Job_Description_Content_Type",
+                        (object?)jobOpening.Job_Description_Content_Type ?? DBNull.Value),
+
+                    new SqlParameter("Job_Description_File_Name",
+                        (object?)jobOpening.Job_Description_File_Name ?? DBNull.Value),
+
+                    new SqlParameter("Remove_Job_Description_File",
+                        jobOpening.RemoveJobDescriptionFile),
+
                     new SqlParameter("Opening_Date",
                         (object?)jobOpening.Opening_Date ?? DBNull.Value),
 
@@ -114,6 +131,9 @@ namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
 
                     new SqlParameter("Remarks",
                         (object?)jobOpening.Remarks ?? DBNull.Value),
+
+                    new SqlParameter("Is_Active",
+                        (object?)jobOpening.Is_Active ?? true),
 
                     new SqlParameter("Operated_By",
                         AppHttpContextAccessor.JwtUserId),
@@ -148,6 +168,29 @@ namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
 
                 var result = _repositoryBase.ExecuteSingle(
                     "SP_JobOpenings_Get",
+                    parameters
+                );
+
+                return await Task.FromResult(result);
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+        }
+
+        public async Task<JobOpenings?> GetJobDescriptionFile(long id)
+        {
+            try
+            {
+                var parameters = new[]
+                {
+                    new SqlParameter("@Id", id)
+                };
+
+                var result = _repositoryBase.ExecuteSingle(
+                    "SP_JobOpenings_File_Get",
                     parameters
                 );
 

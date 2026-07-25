@@ -1,12 +1,12 @@
-﻿using GeniBag_API.Models;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.RoleRepository
+namespace GenieBagSolution.ServiceRepository.RoleRepository
 {
     public class RoleRepository : IRoleRepository
     {

@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
-using GeniBag_API.Infra;
+using Microsoft.EntityFrameworkCore;
+using GenieBagSolution.Infra;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Http;
 
-namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class JobOpenings : EntityBase
     {
@@ -17,6 +18,7 @@ namespace GeniBag_API.Models
         public string? Department { get; set; }
 
         public int No_Of_Vacancies { get; set; }
+        public int? Full_fill_no { get; set; }
 
         public string? Job_Location { get; set; }
 
@@ -39,6 +41,15 @@ namespace GeniBag_API.Models
         public string? Required_Sub_Skills_Id { get; set; }
 
         public string? Job_Description { get; set; }
+        public byte[]? Job_Description_File { get; set; }
+        public string? Job_Description_Content_Type { get; set; }
+        public string? Job_Description_File_Name { get; set; }
+
+        [NotMapped]
+        public IFormFile? JobDescriptionFile { get; set; }
+
+        [NotMapped]
+        public bool RemoveJobDescriptionFile { get; set; }
 
         public DateTime? Opening_Date { get; set; }
 
@@ -62,6 +73,7 @@ namespace GeniBag_API.Models
         public string? Proirity_Text { get; set; }
         public string? Status_Text { get; set; }
         public string? Work_Mode_Text { get; set; }
+        public bool HasJobDescriptionFile { get; set; }
     }
 
 

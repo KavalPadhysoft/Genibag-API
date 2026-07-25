@@ -1,10 +1,10 @@
-﻿using GeniBag_API.Models;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using GeniBag_API.Infra;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.ServiceRepository.UserRepository
+namespace GenieBagSolution.ServiceRepository.UserRepository
 {
     public interface IUserRepository
     {

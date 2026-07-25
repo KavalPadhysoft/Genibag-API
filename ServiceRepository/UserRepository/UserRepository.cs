@@ -1,5 +1,5 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -10,7 +10,7 @@ using System.Net.Mail;
 using System.Text.RegularExpressions;
 using static System.Net.WebRequestMethods;
 
-namespace GeniBag_API.ServiceRepository.UserRepository
+namespace GenieBagSolution.ServiceRepository.UserRepository
 {
     public class UserRepository : IUserRepository
     {
@@ -31,26 +31,19 @@ namespace GeniBag_API.ServiceRepository.UserRepository
           string searchValue)
 
         {
-            try
-            {
-                SqlParameter[] parameters = null;
+            SqlParameter[] parameters = null;
 
-                var pagedResult = _repositoryBase.ExecuteWithPagination(
-                    "sp_Users_Get",
-                    parameters,
-                    start,
-                    length,
-                    sortColumn,
-                    sortColumnDir,
-                    searchValue
-                );
+            Console.WriteLine($"UserRepository.GetAllUsers: start={start}, length={length}, sortColumn={sortColumn}, sortColumnDir={sortColumnDir}, searchValue={searchValue}");
 
-                return await Task.FromResult(pagedResult);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return _repositoryBase.ExecuteWithPagination(
+                "sp_Users_Get",
+                parameters,
+                start,
+                length,
+                sortColumn,
+                sortColumnDir,
+                searchValue
+            );
         }
 
         public async Task<(bool IsSuccess, string Message, long Id, List<string> Extra)> AddOrUpdateUser(User user)

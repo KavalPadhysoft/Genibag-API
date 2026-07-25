@@ -1,4 +1,4 @@
-﻿namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public static class ResponseStatusCode
     {

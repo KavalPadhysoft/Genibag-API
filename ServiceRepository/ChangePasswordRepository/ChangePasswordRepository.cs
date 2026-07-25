@@ -1,9 +1,9 @@
-﻿
-using GeniBag_API.Infra;
+
+using GenieBagSolution.Infra;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
-namespace GeniBag_API.ServiceRepository.ChangePasswordRepository
+namespace GenieBagSolution.ServiceRepository.ChangePasswordRepository
 {
     public interface IChangePasswordRepository
     {

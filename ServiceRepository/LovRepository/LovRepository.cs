@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.LovRepository
+namespace GenieBagSolution.ServiceRepository.LovRepository
 {
     public class LovRepository : ILovRepository
     {
@@ -32,7 +32,7 @@ namespace GeniBag_API.ServiceRepository.LovRepository
             using (SqlConnection con =
                    new SqlConnection(_context.Database.GetConnectionString()))
             {
-                con.Open();
+                await con.OpenAsync();
 
                 using (SqlCommand cmd = new SqlCommand("SP_LOV_Get", con))
                 {
@@ -53,22 +53,92 @@ namespace GeniBag_API.ServiceRepository.LovRepository
                         Value = flag
                     });
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
-                        DataTable dt = new();
-                        dt.Load(reader);
-
-                        if (dt.Rows.Count > 0)
+                        do
                         {
-                            string json = JsonConvert.SerializeObject(dt);
-                            list = JsonConvert.DeserializeObject<List<LovMaster>>(json)
-                                   ?? new List<LovMaster>();
+                            if (reader.FieldCount == 0 || IsCountResult(reader))
+                            {
+                                continue;
+                            }
+
+                            DataTable dt = new();
+                            dt.Load(reader);
+
+                            if (dt.Rows.Count > 0)
+                            {
+                                string json = JsonConvert.SerializeObject(dt);
+                                list = JsonConvert.DeserializeObject<List<LovMaster>>(json)
+                                       ?? new List<LovMaster>();
+                            }
+
+                            break;
                         }
+                        while (!reader.IsClosed && await reader.NextResultAsync());
                     }
                 }
             }
 
-            return await Task.FromResult(list);
+            return list;
+        }
+
+        private static bool IsCountResult(SqlDataReader reader)
+        {
+            if (reader.FieldCount != 1) return false;
+
+            var name = reader.GetName(0);
+            return name.Equals("RecordsTotal", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("RecordsFiltered", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("TotalRecords", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("FilteredRecords", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Count", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public Task<PagedResult<LovMaster>> GetLovPaged(
+            string lovColumn,
+            string lovCode,
+            string flag,
+            int start,
+            int length,
+            string sortColumn,
+            string sortColumnDir,
+            string searchValue)
+        {
+            start = Math.Max(0, start);
+            length = length <= 0 ? 10 : length;
+            sortColumnDir = string.Equals(sortColumnDir, "DESC", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC";
+
+            var allowedSortColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Lov_Column",
+                "Lov_Code",
+                "Lov_Desc",
+                "Display_Text",
+                "DisplayOrder",
+                "IsActive"
+            };
+
+            sortColumn = allowedSortColumns.Contains(sortColumn ?? string.Empty)
+                ? sortColumn
+                : "DisplayOrder";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@Lov_Column", SqlDbType.VarChar) { Value = lovColumn ?? string.Empty },
+                new SqlParameter("@Lov_Code", SqlDbType.VarChar) { Value = lovCode ?? string.Empty },
+                new SqlParameter("@Flag", SqlDbType.VarChar) { Value = flag ?? string.Empty },
+            };
+
+            var pagedResult = _repositoryBase.ExecuteWithPagination(
+                "SP_LOV_Get",
+                parameters,
+                start,
+                length,
+                sortColumn,
+                sortColumnDir,
+                searchValue ?? string.Empty);
+
+            return Task.FromResult(pagedResult);
         }
 
 
@@ -95,9 +165,9 @@ namespace GeniBag_API.ServiceRepository.LovRepository
 
                 return await Task.FromResult(result);
             }
-            catch (Exception ex)
+            catch
             {
-                throw ex;
+                throw;
             }
 
 
@@ -130,9 +200,9 @@ namespace GeniBag_API.ServiceRepository.LovRepository
 
                 return await Task.FromResult(result);
             }
-            catch (Exception ex)
+            catch
             {
-                throw ex;
+                throw;
             }
 
         }
@@ -158,9 +228,9 @@ namespace GeniBag_API.ServiceRepository.LovRepository
 
                 return await Task.FromResult(result);
             }
-            catch (Exception ex)
+            catch
             {
-                throw ex;
+                throw;
             }
 
         }
@@ -181,9 +251,9 @@ namespace GeniBag_API.ServiceRepository.LovRepository
 
                 return await Task.FromResult(result);
             }
-            catch (Exception ex)
+            catch
             {
-                throw ex;
+                throw;
             }
 
         }

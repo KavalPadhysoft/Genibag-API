@@ -1,9 +1,9 @@
-﻿
-using GeniBag_API.Models;
-using Microsoft.AspNetCore.Mvc;
-using GeniBag_API.Infra;
 
-namespace GeniBag_API.ServiceRepository.RoleRepository
+using GenieBagSolution.Models;
+using Microsoft.AspNetCore.Mvc;
+using GenieBagSolution.Infra;
+
+namespace GenieBagSolution.ServiceRepository.RoleRepository
 {
     public interface IRoleRepository
     {

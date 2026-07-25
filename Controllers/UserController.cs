@@ -1,16 +1,16 @@
-﻿using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.UserRepository;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.UserRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 using Microsoft.AspNetCore.Identity;
 using System.Text.Json.Serialization;
 using OfficeOpenXml;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -34,6 +34,28 @@ namespace GeniBag_API.Controllers
         {
             try
             {
+                start = Math.Max(0, start);
+                length = length <= 0 ? 10 : length;
+
+                var allowedSortColumns = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["userName"] = "UserName",
+                    ["email"] = "Email",
+                    ["mobileNumber"] = "MobileNumber",
+                    ["roleName"] = "Rolename",
+                    ["rolename"] = "Rolename",
+                    ["isActive"] = "IsActive",
+                    ["createdDate"] = "CreatedDate"
+                };
+
+                sortColumn = allowedSortColumns.TryGetValue(sortColumn ?? string.Empty, out var safeSortColumn)
+                    ? safeSortColumn
+                    : "UserName";
+                sortColumnDir = string.Equals(sortColumnDir, "desc", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC";
+                searchValue = searchValue?.Trim() ?? string.Empty;
+
+                Console.WriteLine($"User/GetAllpage received: start={start}, length={length}, sortColumn={sortColumn}, sortColumnDir={sortColumnDir}, searchValue={searchValue}");
+
                 var data = await _userRepository.GetAllUsers(start, length, sortColumn, sortColumnDir, searchValue);
                 CommonViewModel.IsSuccess = true;
                 CommonViewModel.StatusCode = ResponseStatusCode.Success;
@@ -333,7 +355,9 @@ namespace GeniBag_API.Controllers
                 };
 
                 LogEntry.InsertLogEntry(log);
-                return null;
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
 
             }
             return Ok(CommonViewModel);
@@ -520,7 +544,7 @@ namespace GeniBag_API.Controllers
                     var dict = data.Data as IDictionary<string, object>;
                     var newOtp = dict?["OTP"]?.ToString();
 
-                    Common.SendEmail(
+                    var mailResult = await Common.SendEmail(
                         "Your OTP Code",
                         Email,
                         true,
@@ -528,6 +552,13 @@ namespace GeniBag_API.Controllers
                         "otp_message",
                         JsonConvert.SerializeObject(new { otp = newOtp })
                     );
+
+                    if (!mailResult.IsSuccess)
+                    {
+                        CommonViewModel.IsSuccess = false;
+                        CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                        CommonViewModel.Message = mailResult.Message;
+                    }
                 }
                 else
                 {

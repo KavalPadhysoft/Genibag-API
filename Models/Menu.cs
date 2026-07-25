@@ -1,9 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
-using GeniBag_API.Infra;
+using Microsoft.EntityFrameworkCore;
+using GenieBagSolution.Infra;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class Menu: EntityBase
     {

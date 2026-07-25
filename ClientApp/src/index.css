@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Poppins', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #2D2D2D;
+  background-color: #F5F6F8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/*
+ * Keep wide table content in its own scroll area. Search, result info and
+ * pagination must be siblings of this element so they remain viewport-bound.
+ */
+.table-scroll-region {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Responsive DataTables styles */
+@media screen and (max-width: 768px) {
+  /* Prevent horizontal overflow on the main wrapper */
+  .dataTables_wrapper {
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  /* Wrap top and bottom control rows (Bootstrap compatibility) */
+  .dataTables_wrapper .row {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  
+  .dataTables_wrapper .col-sm-12,
+  .dataTables_wrapper .col-md-6,
+  .dataTables_wrapper .col-md-5,
+  .dataTables_wrapper .col-md-7 {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    flex: 0 0 100%;
+  }
+
+  /* Table body should be horizontally scrollable */
+  .dataTables_scrollBody,
+  .table-responsive {
+    overflow-x: auto !important;
+    width: 100% !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Search/filter */
+  .dataTables_wrapper .dataTables_filter {
+    text-align: left !important;
+    float: none !important;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  
+  .dataTables_wrapper .dataTables_filter label {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    margin-left: 0 !important;
+    margin-top: 4px;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  /* Length selector */
+  .dataTables_wrapper .dataTables_length {
+    text-align: left !important;
+    float: none !important;
+    width: 100%;
+    margin-bottom: 12px;
+    white-space: normal;
+  }
+
+  .dataTables_wrapper .dataTables_length label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Info text */
+  .dataTables_wrapper .dataTables_info {
+    text-align: left !important;
+    float: none !important;
+    width: 100%;
+    white-space: normal !important;
+    padding-top: 10px !important;
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  /* Pagination */
+  .dataTables_wrapper .dataTables_paginate {
+    text-align: left !important;
+    float: none !important;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+    margin-top: 10px !important;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button {
+    box-sizing: border-box;
+  }
+}
+
+/* Fix browser autofill background & text color in Webkit browsers */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 50px white inset !important;
+    -webkit-text-fill-color: #2D2D2D !important;
+    border-radius: inherit;
+    background-clip: content-box !important;
+}
+
+/* Generic Table Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+  table {
+    min-width: max-content;
+  }
+  th, td {
+    white-space: nowrap;
+  }
+}

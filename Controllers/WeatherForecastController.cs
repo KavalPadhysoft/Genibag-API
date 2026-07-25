@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [ApiController]
     [Route("[controller]")]

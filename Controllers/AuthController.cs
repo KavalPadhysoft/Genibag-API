@@ -1,5 +1,5 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -33,7 +33,7 @@ namespace GeniBag_API.Controllers
         }
 
         [HttpPost("[Action]")]
-        public async Task<IActionResult> Login(string userName, string password)
+        public async Task<IActionResult> Login([FromQuery] string userName, [FromQuery] string password)
         {
             try
             {

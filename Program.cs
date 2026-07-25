@@ -1,17 +1,17 @@
 
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-using GeniBag_API.ServiceRepository.ChangePasswordRepository;
-using GeniBag_API.ServiceRepository.ClientCompaniesRepository;
-using GeniBag_API.ServiceRepository.DashboardRepository;
-using GeniBag_API.ServiceRepository.IndustryRepository;
-using GeniBag_API.ServiceRepository.JobOpeningsRepository;
-using GeniBag_API.ServiceRepository.KeySkillsRepository;
-using GeniBag_API.ServiceRepository.LovRepository;
-using GeniBag_API.ServiceRepository.MenuAccessRepository;
-using GeniBag_API.ServiceRepository.MenuRepository;
-using GeniBag_API.ServiceRepository.RoleRepository;
-using GeniBag_API.ServiceRepository.UserRepository;
+using GenieBagSolution.ServiceRepository.ChangePasswordRepository;
+using GenieBagSolution.ServiceRepository.ClientCompaniesRepository;
+using GenieBagSolution.ServiceRepository.DashboardRepository;
+using GenieBagSolution.ServiceRepository.IndustryRepository;
+using GenieBagSolution.ServiceRepository.JobOpeningsRepository;
+using GenieBagSolution.ServiceRepository.KeySkillsRepository;
+using GenieBagSolution.ServiceRepository.LovRepository;
+using GenieBagSolution.ServiceRepository.MenuAccessRepository;
+using GenieBagSolution.ServiceRepository.MenuRepository;
+using GenieBagSolution.ServiceRepository.RoleRepository;
+using GenieBagSolution.ServiceRepository.UserRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -98,8 +98,10 @@ builder.Services.AddSwaggerGen(c =>
 
 
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+});
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddScoped(typeof(IRepositoryBase<>), typeof(RepositoryBase<>));
@@ -116,11 +118,6 @@ builder.Services.AddScoped<IJobOpeningsRepository, JobOpeningsRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ValidationService>();
 
-
-
-
-builder.Services.AddSwaggerGen();
-
 var app = builder.Build();
 
 AppHttpContextAccessor.Configure(
@@ -132,28 +129,26 @@ AppHttpContextAccessor.Configure(
     app.Services.GetRequiredService<IHttpClientFactory>()
 );
 
-
-// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-app.UseSwagger(); // for live index
-app.UseSwaggerUI(c =>
+if (app.Environment.IsDevelopment())
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "CommmonProject v1");
-    c.RoutePrefix = string.Empty; // ?? IMPORTANT
-});
-
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "GenieBagSolution v1");
+        c.RoutePrefix = "swagger";
+    });
+}
 
 app.UseHttpsRedirection();
 app.UseCors("CorsPolicy");
-//app.UseAuthorization();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok("OK")); // new add simple liveness probe
+app.MapGet("/health", () => Results.Ok("OK"));
 app.MapControllers();
+
+app.MapFallbackToFile("index.html");
 
 app.Run();

@@ -1,9 +1,9 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Mvc;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
+namespace GenieBagSolution.ServiceRepository.JobOpeningsRepository
 {
     public interface IJobOpeningsRepository
     {
@@ -13,6 +13,7 @@ namespace GeniBag_API.ServiceRepository.JobOpeningsRepository
         Task<(bool IsSuccess, string Message, long Id, List<string> Extra)> AddOrUpdateJobOpening(JobOpenings jobOpening);
 
         Task<JobOpenings?> GetJobOpeningById(long id);
+        Task<JobOpenings?> GetJobDescriptionFile(long id);
 
         Task<(bool IsSuccess, string Message, long Id, List<string> Extra)> DeleteJobOpeningById(long id);
     }

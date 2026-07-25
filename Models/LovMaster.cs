@@ -1,7 +1,7 @@
-﻿using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class LovMaster : EntityBase
     {

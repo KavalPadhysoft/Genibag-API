@@ -1,0 +1,68 @@
+export interface JobOpening {
+  id: number;
+  clientCompany_Id: number;
+  job_Title: string;
+  department: string;
+  no_Of_Vacancies: number;
+  full_fill_no: number | null;
+  job_Location: string;
+  work_Mode: string;
+  employment_Type: string;
+  experience_Min: number | null;
+  experience_Max: number | null;
+  salary_Min_LPA: number | null;
+  salary_Max_LPA: number | null;
+  qualification: string;
+  required_Skills_Id: number | null;
+  required_Sub_Skills_Id: string;
+  job_Description: string;
+  job_Description_File_Name?: string;
+  job_Description_Content_Type?: string;
+  hasJobDescriptionFile?: boolean;
+  opening_Date: string | null;
+  closing_Date: string | null;
+  priority: string;
+  status: string;
+  remarks: string;
+  is_Active: boolean;
+  isDeleted: boolean;
+  employee_Type_Text: string;
+  clientCompanyName: string;
+  keySkill_Name: string;
+  subKeySkill_Name: string;
+  proirity_Text: string;
+  status_Text: string;
+  work_Mode_Text: string;
+  createdBy?: number;
+  createdDate?: string;
+  lastModifiedBy?: number;
+  lastModifiedDate?: string;
+}
+
+export interface JobOpeningFormData {
+  id: number;
+  clientCompany_Id: number;
+  job_Title: string;
+  department: string;
+  no_Of_Vacancies: number;
+  full_fill_no: number;
+  job_Location: string;
+  work_Mode: string;
+  employment_Type: string;
+  experience_Min: number | null;
+  experience_Max: number | null;
+  salary_Min_LPA: number | null;
+  salary_Max_LPA: number | null;
+  qualification: string;
+  required_Skills_Id: number | null;
+  required_Sub_Skills_Id: string;
+  job_Description: string;
+  jobDescriptionFile?: File | null;
+  removeJobDescriptionFile?: boolean;
+  opening_Date: string | null;
+  closing_Date: string | null;
+  priority: string;
+  status: string;
+  remarks: string;
+  is_Active: boolean;
+}

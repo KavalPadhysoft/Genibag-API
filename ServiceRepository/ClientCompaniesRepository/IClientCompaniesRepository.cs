@@ -1,9 +1,9 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Mvc;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.ServiceRepository.ClientCompaniesRepository
+namespace GenieBagSolution.ServiceRepository.ClientCompaniesRepository
 {
     public interface IClientCompaniesRepository
     {

@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 using System.ComponentModel;
 using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public class Common
     {

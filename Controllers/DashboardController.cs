@@ -1,11 +1,11 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.DashboardRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.DashboardRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

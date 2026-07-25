@@ -1,6 +1,6 @@
-﻿using GeniBag_API.Models;
+using GenieBagSolution.Models;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public class ValidationService
     {

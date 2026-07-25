@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
 	public static class AppHttpContextAccessor
 	{

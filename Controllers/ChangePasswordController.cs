@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.ServiceRepository.ChangePasswordRepository;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.ServiceRepository.ChangePasswordRepository;
+using GenieBagSolution.Models;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

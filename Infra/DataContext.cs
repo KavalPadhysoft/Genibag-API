@@ -1,7 +1,7 @@
-﻿using GeniBag_API.Models;
+using GenieBagSolution.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public class DataContext : DbContext
     {

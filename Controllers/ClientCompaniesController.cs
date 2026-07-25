@@ -1,13 +1,14 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.ClientCompaniesRepository;
-using GeniBag_API.ServiceRepository.MenuRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.ClientCompaniesRepository;
+using GenieBagSolution.ServiceRepository.MenuRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Text.RegularExpressions;
 
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -54,16 +55,10 @@ namespace GeniBag_API.Controllers
         {
             try
             {
-                var Company_Name = _validation.ValidateRequired(clientCompany.Company_Name, "Company Name"); 
-                if (!Company_Name.IsSuccess) { return Ok(Company_Name); }
-                var Contact_Person = _validation.ValidateRequired(clientCompany.Contact_Person, "Contact Person"); 
-                if (!Contact_Person.IsSuccess) { return Ok(Contact_Person); }
-                var mobileValidation = _validation.ValidateMobile(clientCompany.Mobile_No);
-                if (!mobileValidation.IsSuccess) { return Ok(mobileValidation); }
-                var email = _validation.ValidateEmail(clientCompany.Email);
-                if (!email.IsSuccess) { return Ok(email); }
+                NormalizeClientCompany(clientCompany);
+                var validation = ValidateClientCompany(clientCompany);
+                if (!validation.IsSuccess) { return Ok(validation); }
 
-               
                 var (IsSuccess, Message, Id, Extra) = await _clientCompaniesRepository.AddOrUpdateClientCompany(clientCompany);
                 CommonViewModel.IsSuccess = IsSuccess;
                 CommonViewModel.IsConfirm = true;
@@ -81,6 +76,48 @@ namespace GeniBag_API.Controllers
             return Ok(CommonViewModel);
 
 
+        }
+
+        private static void NormalizeClientCompany(ClientCompanies clientCompany)
+        {
+            clientCompany.Company_Name = (clientCompany.Company_Name ?? string.Empty).Trim();
+            clientCompany.Contact_Person = (clientCompany.Contact_Person ?? string.Empty).Trim();
+            clientCompany.Designation = (clientCompany.Designation ?? string.Empty).Trim();
+            clientCompany.Mobile_No = (clientCompany.Mobile_No ?? string.Empty).Trim();
+            clientCompany.Alternate_Mobile_No = (clientCompany.Alternate_Mobile_No ?? string.Empty).Trim();
+            clientCompany.Email = (clientCompany.Email ?? string.Empty).Trim();
+            clientCompany.Website = (clientCompany.Website ?? string.Empty).Trim();
+            clientCompany.Address = (clientCompany.Address ?? string.Empty).Trim();
+            clientCompany.GST_No = (clientCompany.GST_No ?? string.Empty).Trim().ToUpperInvariant();
+            clientCompany.Remarks = (clientCompany.Remarks ?? string.Empty).Trim();
+        }
+
+        private static CommonViewModel ValidateClientCompany(ClientCompanies clientCompany)
+        {
+            CommonViewModel Error(string message) => new()
+            {
+                IsSuccess = false,
+                StatusCode = ResponseStatusCode.Error,
+                Message = message
+            };
+
+            if (string.IsNullOrWhiteSpace(clientCompany.Company_Name)) return Error("Company name is required.");
+            if (string.IsNullOrWhiteSpace(clientCompany.Contact_Person)) return Error("Contact person is required.");
+            if (!Regex.IsMatch(clientCompany.Contact_Person, @"^[A-Za-z ]+$")) return Error("Contact person can contain alphabets and spaces only.");
+            if ((clientCompany.Industry_Id ?? 0) <= 0) return Error("Industry is required.");
+            if ((clientCompany.SubIndustry_Id ?? 0) <= 0) return Error("Sub Industry is required.");
+            if (!Regex.IsMatch(clientCompany.Mobile_No, @"^\d{10}$")) return Error("Mobile number must be exactly 10 digits.");
+            if (!string.IsNullOrWhiteSpace(clientCompany.Alternate_Mobile_No) && !Regex.IsMatch(clientCompany.Alternate_Mobile_No, @"^\d{10}$")) return Error("Alternate mobile number must be exactly 10 digits.");
+            if (string.IsNullOrWhiteSpace(clientCompany.Email) || !Regex.IsMatch(clientCompany.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) return Error("Please enter a valid email address.");
+            if (!string.IsNullOrWhiteSpace(clientCompany.Website) && !Uri.TryCreate(clientCompany.Website, UriKind.Absolute, out _)) return Error("Please enter a valid website URL.");
+            if ((clientCompany.Country ?? 0) <= 0) return Error("Country is required.");
+            if ((clientCompany.State_Id ?? 0) <= 0) return Error("State is required.");
+            if ((clientCompany.City ?? 0) <= 0) return Error("City is required.");
+            if (!string.IsNullOrWhiteSpace(clientCompany.GST_No) && !Regex.IsMatch(clientCompany.GST_No, @"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$")) return Error("Please enter a valid GST number.");
+            if ((clientCompany.Address?.Length ?? 0) > 250) return Error("Address cannot exceed 250 characters.");
+            if ((clientCompany.Remarks?.Length ?? 0) > 200) return Error("Remarks cannot exceed 200 characters.");
+
+            return new CommonViewModel { IsSuccess = true };
         }
 
         [HttpGet("[Action]")]

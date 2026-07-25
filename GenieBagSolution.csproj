@@ -4,7 +4,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>GeniBag_API</RootNamespace>
+    <RootNamespace>GenieBagSolution</RootNamespace>
+    <AssemblyName>GenieBagSolution</AssemblyName>
+    <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
   </PropertyGroup>
 
   <ItemGroup>

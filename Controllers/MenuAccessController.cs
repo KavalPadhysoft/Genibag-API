@@ -1,9 +1,9 @@
-﻿using GeniBag_API.ServiceRepository.MenuAccessRepository;
+using GenieBagSolution.ServiceRepository.MenuAccessRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

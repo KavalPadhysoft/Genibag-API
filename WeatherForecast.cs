@@ -1,4 +1,4 @@
-namespace GeniBag_API
+namespace GenieBagSolution
 {
     public class WeatherForecast
     {

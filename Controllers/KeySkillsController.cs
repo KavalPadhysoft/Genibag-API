@@ -1,13 +1,13 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.IndustryRepository;
-using GeniBag_API.ServiceRepository.KeySkillsRepository;
-using GeniBag_API.ServiceRepository.MenuRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.IndustryRepository;
+using GenieBagSolution.ServiceRepository.KeySkillsRepository;
+using GenieBagSolution.ServiceRepository.MenuRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

@@ -1,9 +1,9 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
 
     public class LogEntry

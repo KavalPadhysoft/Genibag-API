@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.DashboardRepository
+namespace GenieBagSolution.ServiceRepository.DashboardRepository
 {
     public class DashboardRepository : IDashboardRepository
     {

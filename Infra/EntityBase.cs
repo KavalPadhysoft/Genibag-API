@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public class EntityBase
     {

@@ -1,7 +1,7 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
 	public static class LogService
 	{

@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.MenuRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.MenuRepository;
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.MenuRepository
+namespace GenieBagSolution.ServiceRepository.MenuRepository
 {
     public class MenuRepository : IMenuRepository
     {

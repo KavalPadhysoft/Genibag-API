@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.LovRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.LovRepository;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -39,6 +39,46 @@ namespace GeniBag_API.Controllers
                 CommonViewModel.Message = ex.Message;
 
                 LogError(ex, new { flag, lovColumn, lovCode });
+            }
+
+            return Ok(CommonViewModel);
+        }
+
+        [HttpGet("[Action]")]
+        public async Task<IActionResult> GetPaged(
+            string flag,
+            string lovColumn = "",
+            string lovCode = "",
+            int start = 0,
+            int length = 10,
+            string sortColumn = "DisplayOrder",
+            string sortColumnDir = "ASC",
+            string searchValue = "")
+        {
+            try
+            {
+                var data = await _lovRepository.GetLovPaged(
+                    lovColumn,
+                    lovCode,
+                    flag,
+                    start,
+                    length,
+                    sortColumn,
+                    sortColumnDir,
+                    searchValue);
+
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = data;
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+
+                LogError(ex, new { flag, lovColumn, lovCode, start, length, sortColumn, sortColumnDir, searchValue });
+                return StatusCode(StatusCodes.Status500InternalServerError, CommonViewModel);
             }
 
             return Ok(CommonViewModel);

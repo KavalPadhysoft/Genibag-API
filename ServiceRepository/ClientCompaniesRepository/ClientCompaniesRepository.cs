@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
-using GeniBag_API.ServiceRepository.MenuRepository;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
+using GenieBagSolution.ServiceRepository.MenuRepository;
 using System.Data;
 
-namespace GeniBag_API.ServiceRepository.ClientCompaniesRepository
+namespace GenieBagSolution.ServiceRepository.ClientCompaniesRepository
 {
     public class ClientCompaniesRepository : IClientCompaniesRepository
     {
@@ -87,20 +87,29 @@ namespace GeniBag_API.ServiceRepository.ClientCompaniesRepository
                     new SqlParameter("Address",
                         (object?)clientCompany.Address ?? DBNull.Value),
 
-                    new SqlParameter("City",
-                        (object?)clientCompany.City ?? DBNull.Value),
+                    new SqlParameter("City", SqlDbType.BigInt)
+                    {
+                        Value = (object?)clientCompany.City ?? DBNull.Value
+                    },
 
-                    new SqlParameter("State_Id",
-                        (object?)clientCompany.State_Id ?? DBNull.Value),
+                    new SqlParameter("State_Id", SqlDbType.BigInt)
+                    {
+                        Value = (object?)clientCompany.State_Id ?? DBNull.Value
+                    },
 
-                    new SqlParameter("Country",
-                        (object?)clientCompany.Country ?? DBNull.Value),
+                    new SqlParameter("Country", SqlDbType.BigInt)
+                    {
+                        Value = (object?)clientCompany.Country ?? DBNull.Value
+                    },
 
                     new SqlParameter("GST_No",
                         (object?)clientCompany.GST_No ?? DBNull.Value),
 
                     new SqlParameter("Remarks",
                         (object?)clientCompany.Remarks ?? DBNull.Value),
+
+                    new SqlParameter("IsActive",
+                        (object?)clientCompany.IsActive ?? true),
 
                     new SqlParameter("Operated_By",
                         AppHttpContextAccessor.JwtUserId),

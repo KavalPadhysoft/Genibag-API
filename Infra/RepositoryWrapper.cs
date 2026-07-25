@@ -1,11 +1,11 @@
-﻿using GeniBag_API.Models;
+using GenieBagSolution.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
 using System.Data;
 using System.Reflection;
 
-namespace GeniBag_API.Infra
+namespace GenieBagSolution.Infra
 {
     public interface IRepositoryBase<T>
     {
@@ -109,75 +109,177 @@ namespace GeniBag_API.Infra
             string sortColumnDir = "asc",
             string searchValue = "")
         {
-            try
+            start = Math.Max(0, start);
+            length = length <= 0 ? 10 : length;
+            sortColumnDir = string.Equals(sortColumnDir, "desc", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC";
+
+            using (SqlConnection con = new SqlConnection(_connectionString))
             {
-                List<T> list = new List<T>();
+                con.Open();
 
-                using (SqlConnection con = new SqlConnection(_connectionString))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    con.Open();
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 120;
+                    var serverPagedProcedures = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        if (parameters != null && parameters.Any())
-                        {
-                            foreach (var param in parameters)
-                            {
-                                cmd.Parameters.Add(param);
-                            }
-                        }
+                        "sp_Users_Get",
+                        "sp_Role_Get",
+                        "SP_Menu_Get",
+                        "SP_JobOpenings_Get",
+                        "SP_LOV_Get",
+                        "SP_Industry_SubIndustry_Get",
+                        "SP_KeySkills_SubKeySkills_Get"
+                    };
+                    var useServerPaginationParameters = serverPagedProcedures.Contains(query);
 
-                        using (var reader = cmd.ExecuteReader())
+                    if (parameters != null && parameters.Any())
+                    {
+                        foreach (var param in parameters)
                         {
-                            var dt = new DataTable();
-                            dt.Load(reader);
-
-                            string json = JsonConvert.SerializeObject(dt);
-                            list = JsonConvert.DeserializeObject<List<T>>(json);
+                            cmd.Parameters.Add(param);
                         }
                     }
+
+                    if (useServerPaginationParameters)
+                    {
+                        cmd.Parameters.AddWithValue("@Start", start);
+                        cmd.Parameters.AddWithValue("@Length", length);
+                        cmd.Parameters.AddWithValue("@SortColumn", sortColumn ?? string.Empty);
+                        cmd.Parameters.AddWithValue("@SortColumnDir", sortColumnDir);
+                        cmd.Parameters.AddWithValue("@SearchValue", searchValue ?? string.Empty);
+                        Console.WriteLine(
+                            $"ExecuteWithPagination {query}: @Start={start}, @Length={length}, @SortColumn={sortColumn}, @SortColumnDir={sortColumnDir}, @SearchValue={searchValue}");
+                    }
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        int? recordsTotal = null;
+                        int? recordsFiltered = null;
+                        List<T> rows = new List<T>();
+
+                        do
+                        {
+                            if (reader.FieldCount == 0)
+                            {
+                                continue;
+                            }
+
+                            if (LooksLikeCountResult(reader))
+                            {
+                                var count = ReadCountResult(reader);
+                                if (!recordsTotal.HasValue)
+                                {
+                                    recordsTotal = count;
+                                }
+                                else if (!recordsFiltered.HasValue)
+                                {
+                                    recordsFiltered = count;
+                                }
+                                continue;
+                            }
+
+                            var dt = new DataTable();
+                            dt.Load(reader);
+                            string json = JsonConvert.SerializeObject(dt);
+                            rows = JsonConvert.DeserializeObject<List<T>>(json) ?? new List<T>();
+                        }
+                        while (!reader.IsClosed && reader.NextResult());
+
+                        if (!recordsTotal.HasValue)
+                        {
+                            return BuildClientPagedResult(rows, start, length, sortColumn, sortColumnDir, searchValue);
+                        }
+
+                        return new PagedResult<T>
+                        {
+                            Start = start,
+                            StartIndex = start,
+                            Length = length,
+                            RecordsTotal = recordsTotal.Value,
+                            RecordsFiltered = recordsFiltered ?? recordsTotal.Value,
+                            Data = rows
+                        };
+                    }
                 }
-
-                var recordsTotal = list.Count;
-
-                if (!string.IsNullOrEmpty(searchValue))
-                    list = list.Where(x => JsonConvert.SerializeObject(x)
-                        .ToLower().Contains(searchValue.ToLower())).ToList();
-
-                if (!string.IsNullOrEmpty(sortColumn))
-                {
-                    list = sortColumnDir.ToLower() == "asc"
-     ? list.OrderBy(x =>
-     {
-         var prop = x.GetType().GetProperty(sortColumn, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-         var val = prop?.GetValue(x, null);
-         return val is string str ? str.ToLower() : val;
-     }).ToList()
-     : list.OrderByDescending(x =>
-     {
-         var prop = x.GetType().GetProperty(sortColumn, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-         var val = prop?.GetValue(x, null);
-         return val is string str ? str.ToLower() : val;
-     }).ToList();
-                }
-
-                //var pagedData = list.Skip(start).Take(length).ToList();
-                var pagedData = list.ToList();
-
-                return new PagedResult<T>
-                {
-                  //  StartIndex = start,
-                  //  Length = length,
-                    RecordsFiltered = list.Count,
-                    RecordsTotal = recordsTotal,
-                    Data = pagedData
-                };
             }
-            catch (Exception ex)
+        }
+
+        private static int ReadCountResult(SqlDataReader reader)
+        {
+            if (!reader.Read()) return 0;
+            return reader.IsDBNull(0) ? 0 : Convert.ToInt32(reader.GetValue(0));
+        }
+
+        private static bool LooksLikeCountResult(SqlDataReader reader)
+        {
+            if (reader.FieldCount != 1) return false;
+
+            var name = reader.GetName(0);
+            if (name.Equals("RecordsTotal", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("RecordsFiltered", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("TotalRecords", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("FilteredRecords", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("TotalCount", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("FilteredCount", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("TotalRows", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("FilteredRows", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Count", StringComparison.OrdinalIgnoreCase))
             {
-                throw ex;
+                return true;
             }
+
+            var fieldType = reader.GetFieldType(0);
+            return fieldType == typeof(byte)
+                || fieldType == typeof(short)
+                || fieldType == typeof(int)
+                || fieldType == typeof(long);
+        }
+
+        private static PagedResult<T> BuildClientPagedResult(
+            List<T> allRows,
+            int start,
+            int length,
+            string sortColumn,
+            string sortColumnDir,
+            string searchValue)
+        {
+            var recordsTotal = allRows.Count;
+            var filteredRows = allRows;
+
+            if (!string.IsNullOrWhiteSpace(searchValue))
+            {
+                filteredRows = filteredRows
+                    .Where(x => JsonConvert.SerializeObject(x).ToLower().Contains(searchValue.ToLower()))
+                    .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(sortColumn))
+            {
+                filteredRows = string.Equals(sortColumnDir, "DESC", StringComparison.OrdinalIgnoreCase)
+                    ? filteredRows.OrderByDescending(x =>
+                    {
+                        var prop = x.GetType().GetProperty(sortColumn, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+                        var val = prop?.GetValue(x, null);
+                        return val is string str ? str.ToLower() : val;
+                    }).ToList()
+                    : filteredRows.OrderBy(x =>
+                    {
+                        var prop = x.GetType().GetProperty(sortColumn, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+                        var val = prop?.GetValue(x, null);
+                        return val is string str ? str.ToLower() : val;
+                    }).ToList();
+            }
+
+            return new PagedResult<T>
+            {
+                Start = start,
+                StartIndex = start,
+                Length = length,
+                RecordsTotal = recordsTotal,
+                RecordsFiltered = filteredRows.Count,
+                Data = filteredRows.Skip(start).Take(length).ToList()
+            };
         }
         public PagedResult<T> ExecuteWithPaginationAndFilters(
     string query,
@@ -231,15 +333,63 @@ namespace GeniBag_API.Infra
                             cmd.Parameters.AddWithValue("@SubIndustryId", DBNull.Value);
                         }
 
+                        if (string.Equals(query, "SP_ClientCompanies_Get", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cmd.Parameters.AddWithValue("@Start", Math.Max(0, start));
+                            cmd.Parameters.AddWithValue("@Length", length <= 0 ? 10 : length);
+                            cmd.Parameters.AddWithValue("@SortColumn", sortColumn ?? string.Empty);
+                            cmd.Parameters.AddWithValue("@SortColumnDir", string.Equals(sortColumnDir, "desc", StringComparison.OrdinalIgnoreCase) ? "DESC" : "ASC");
+                            cmd.Parameters.AddWithValue("@SearchValue", searchValue ?? string.Empty);
+                        }
+
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            DataTable dt = new DataTable();
-                            dt.Load(reader);
+                            int? recordsTotalFromDb = null;
+                            int? recordsFilteredFromDb = null;
 
-                            string json = JsonConvert.SerializeObject(dt);
+                            do
+                            {
+                                if (reader.FieldCount == 0)
+                                {
+                                    continue;
+                                }
 
-                            list = JsonConvert.DeserializeObject<List<T>>(json)
-                                   ?? new List<T>();
+                                if (LooksLikeCountResult(reader))
+                                {
+                                    var count = ReadCountResult(reader);
+                                    if (!recordsTotalFromDb.HasValue)
+                                    {
+                                        recordsTotalFromDb = count;
+                                    }
+                                    else if (!recordsFilteredFromDb.HasValue)
+                                    {
+                                        recordsFilteredFromDb = count;
+                                    }
+                                    continue;
+                                }
+
+                                DataTable dt = new DataTable();
+                                dt.Load(reader);
+
+                                string json = JsonConvert.SerializeObject(dt);
+
+                                list = JsonConvert.DeserializeObject<List<T>>(json)
+                                       ?? new List<T>();
+                            }
+                            while (!reader.IsClosed && reader.NextResult());
+
+                            if (recordsTotalFromDb.HasValue)
+                            {
+                                return new PagedResult<T>
+                                {
+                                    Start = start,
+                                    StartIndex = start,
+                                    Length = length,
+                                    RecordsTotal = recordsTotalFromDb.Value,
+                                    RecordsFiltered = recordsFilteredFromDb ?? recordsTotalFromDb.Value,
+                                    Data = list
+                                };
+                            }
                         }
                     }
                 }
@@ -299,6 +449,9 @@ namespace GeniBag_API.Infra
 
                 return new PagedResult<T>
                 {
+                    Start = start,
+                    StartIndex = start,
+                    Length = length,
                     RecordsTotal = recordsTotal,
                     RecordsFiltered = list.Count,
                     Data = pagedData
@@ -454,7 +607,12 @@ namespace GeniBag_API.Infra
                 return (msgType == "S", message, id, extra);
             }
 
-            return (false, "Invalid response format.", 0, new List<string>());
+            if (!string.IsNullOrWhiteSpace(response))
+            {
+                return (false, response, 0, new List<string>());
+            }
+
+            return (false, $"{query} did not return a response message.", 0, new List<string>());
         }
 
         public DataTable ExecuteStoredProcedureDataTable(string query, List<SqlParameter> parameters = null)

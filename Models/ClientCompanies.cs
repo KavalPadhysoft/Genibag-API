@@ -1,9 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
-using GeniBag_API.Infra;
+using Microsoft.EntityFrameworkCore;
+using GenieBagSolution.Infra;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class ClientCompanies : EntityBase
     {
@@ -30,11 +30,15 @@ namespace GeniBag_API.Models
 
         public string? Address { get; set; }
 
-        public string? City { get; set; }
+        public long? City { get; set; }
 
-        public string? State_Id { get; set; }
+        public long? State_Id { get; set; }
 
-        public string? Country { get; set; }
+        public long? Country { get; set; }
+
+        public string? City_Name { get; set; }
+        public string? State_Name { get; set; }
+        public string? Country_Name { get; set; }
 
         public string? GST_No { get; set; }
 

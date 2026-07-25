@@ -1,0 +1,17 @@
+IF COL_LENGTH('dbo.ClientCompanies', 'Country') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.ClientCompanies WHERE Country IS NOT NULL AND TRY_CONVERT(BIGINT, Country) IS NULL)
+BEGIN
+    ALTER TABLE dbo.ClientCompanies ALTER COLUMN Country BIGINT NULL;
+END;
+
+IF COL_LENGTH('dbo.ClientCompanies', 'State_Id') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.ClientCompanies WHERE State_Id IS NOT NULL AND TRY_CONVERT(BIGINT, State_Id) IS NULL)
+BEGIN
+    ALTER TABLE dbo.ClientCompanies ALTER COLUMN State_Id BIGINT NULL;
+END;
+
+IF COL_LENGTH('dbo.ClientCompanies', 'City') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.ClientCompanies WHERE City IS NOT NULL AND TRY_CONVERT(BIGINT, City) IS NULL)
+BEGIN
+    ALTER TABLE dbo.ClientCompanies ALTER COLUMN City BIGINT NULL;
+END;

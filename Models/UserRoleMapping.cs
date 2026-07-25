@@ -1,4 +1,4 @@
-﻿namespace GeniBag_API.Models
+namespace GenieBagSolution.Models
 {
     public class UserRoleMapping
     {

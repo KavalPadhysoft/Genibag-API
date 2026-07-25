@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using System.Data;
 
-namespace GeniBag_API.Controllers
+namespace GenieBagSolution.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -218,112 +218,179 @@ namespace GeniBag_API.Controllers
         }
 
         [HttpGet("[Action]")]
-        public IActionResult ClientCompanyList()
+        public IActionResult Industry()
         {
             try
             {
-                // only child name get
-                var data = _ClientCompanyDropdown.ExecuteForDropdown("SP_Client_Company_Combo");
+                var parameters = new[]
+                {
+                    new SqlParameter("@Id", 0),
+                    new SqlParameter("@Parent_Id", 0)
+                };
+
+                var result = _IndustryDropdown.ExecuteWithPagination(
+                    "SP_Industry_SubIndustry_Get",
+                    parameters,
+                    0,
+                    1000,
+                    "Name",
+                    "ASC",
+                    string.Empty);
 
                 CommonViewModel.IsSuccess = true;
                 CommonViewModel.StatusCode = ResponseStatusCode.Success;
-                CommonViewModel.Data = data;
+                CommonViewModel.Data = result.Data;
             }
             catch (Exception ex)
             {
                 CommonViewModel.IsSuccess = false;
                 CommonViewModel.StatusCode = ResponseStatusCode.Error;
                 CommonViewModel.Message = ex.Message;
-
-                string actionName = ControllerContext.RouteData.Values["action"]?.ToString();
-                string controllerName = ControllerContext.RouteData.Values["controller"]?.ToString();
-                string requestUrl = $"{Request?.Scheme}://{Request?.Host}{Request?.Path}{Request?.QueryString}";
-                string userAgent = Request?.Headers["User-Agent"].ToString(); //broser name and servion
-                string clientIp = HttpContext.Connection?.RemoteIpAddress?.ToString();
-                string requestPayload = null;
-                long? userId = AppHttpContextAccessor.JwtUserId;
-                var log = new ErrorLog
-                {
-                    ApplicationName = AppHttpContextAccessor.ApplicationName,
-                    ControllerName = controllerName + "_" + actionName,
-                    ErrorMessage = ex.Message,
-                    ErrorType = ex.GetType().FullName,
-                    StackTrace = ex.ToString(),
-                    RequestUrl = requestUrl,
-                    RequestPayload = requestPayload,
-                    UserAgent = userAgent,
-                    UserId = userId,
-                    ClientIP = clientIp,
-
-                    CreatedBy = User?.Identity?.Name
-                };
-
-                LogEntry.InsertLogEntry(log);
             }
             return Ok(CommonViewModel);
         }
+
         [HttpGet("[Action]")]
-        public IActionResult IndustrySubIndustryList(long Parent_Id)
+        public IActionResult SubIndustry(long ParentId)
         {
             try
             {
-                List<SqlParameter> parameters = new()
+                var parameters = new[]
                 {
-                    new SqlParameter("Parent_Id", Parent_Id),
-                    
+                    new SqlParameter("@Id", 0),
+                    new SqlParameter("@Parent_Id", ParentId)
                 };
-                // only child name get
-                var data = _IndustryDropdown.ExecuteForDropdown("SP_Industry_SubIndustry_Combo", parameters.ToArray());
+
+                var result = _IndustryDropdown.ExecuteWithPagination(
+                    "SP_Industry_SubIndustry_Get",
+                    parameters,
+                    0,
+                    1000,
+                    "Name",
+                    "ASC",
+                    string.Empty);
+
                 CommonViewModel.IsSuccess = true;
                 CommonViewModel.StatusCode = ResponseStatusCode.Success;
-                CommonViewModel.Data = data;
+                CommonViewModel.Data = result.Data;
             }
             catch (Exception ex)
             {
                 CommonViewModel.IsSuccess = false;
                 CommonViewModel.StatusCode = ResponseStatusCode.Error;
                 CommonViewModel.Message = ex.Message;
-
-                string actionName = ControllerContext.RouteData.Values["action"]?.ToString();
-                string controllerName = ControllerContext.RouteData.Values["controller"]?.ToString();
-                string requestUrl = $"{Request?.Scheme}://{Request?.Host}{Request?.Path}{Request?.QueryString}";
-                string userAgent = Request?.Headers["User-Agent"].ToString(); //broser name and servion
-                string clientIp = HttpContext.Connection?.RemoteIpAddress?.ToString();
-                string requestPayload = null;
-                long? userId = AppHttpContextAccessor.JwtUserId;
-                var log = new ErrorLog
-                {
-                    ApplicationName = AppHttpContextAccessor.ApplicationName,
-                    ControllerName = controllerName + "_" + actionName,
-                    ErrorMessage = ex.Message,
-                    ErrorType = ex.GetType().FullName,
-                    StackTrace = ex.ToString(),
-                    RequestUrl = requestUrl,
-                    RequestPayload = requestPayload,
-                    UserAgent = userAgent,
-                    UserId = userId,
-                    ClientIP = clientIp,
-
-                    CreatedBy = User?.Identity?.Name
-                };
-
-                LogEntry.InsertLogEntry(log);
             }
             return Ok(CommonViewModel);
         }
+
         [HttpGet("[Action]")]
-        public IActionResult KeySkillsList(long Parent_Id)
+        public IActionResult KeySkills()
         {
             try
             {
-                // only child name get
-                List<SqlParameter> parameters = new()
+                var parameters = new[]
                 {
-                    new SqlParameter("Parent_Id", Parent_Id),
-
+                    new SqlParameter("@Id", 0),
+                    new SqlParameter("@Parent_Id", 0)
                 };
-                var data = _KeySkillsDropdown.ExecuteForDropdown("SP_KeySkills_Combo", parameters.ToArray());
 
+                var result = _KeySkillsDropdown.ExecuteWithPagination(
+                    "SP_KeySkills_SubKeySkills_Get",
+                    parameters,
+                    0,
+                    1000,
+                    "Skill",
+                    "ASC",
+                    string.Empty);
+
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = result.Data;
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+            }
+            return Ok(CommonViewModel);
+        }
+
+        [HttpGet("[Action]")]
+        public IActionResult SubSkills(long ParentId)
+        {
+            try
+            {
+                if (ParentId <= 0)
+                {
+                    CommonViewModel.IsSuccess = true;
+                    CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                    CommonViewModel.Data = Array.Empty<KeySkillsDropdown>();
+                    return Ok(CommonViewModel);
+                }
+
+                var parameters = new[]
+                {
+                    new SqlParameter("@Id", 0),
+                    new SqlParameter("@Parent_Id", ParentId)
+                };
+
+                var result = _KeySkillsDropdown.ExecuteWithPagination(
+                    "SP_KeySkills_SubKeySkills_Get",
+                    parameters,
+                    0,
+                    1000,
+                    "Skill",
+                    "ASC",
+                    string.Empty);
+
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = result.Data;
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+            }
+            return Ok(CommonViewModel);
+        }
+
+        [HttpGet("[Action]")]
+        public IActionResult ClientCompany()
+        {
+            try
+            {
+                var result = _ClientCompanyDropdown.ExecuteWithPagination(
+                    "SP_ClientCompanies_Get",
+                    null,
+                    0,
+                    1000,
+                    "Company_Name",
+                    "ASC",
+                    string.Empty);
+
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = result.Data
+                    .Where(company => !string.IsNullOrWhiteSpace(company.Company_Name));
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+            }
+            return Ok(CommonViewModel);
+        }
+
+        [HttpGet("[Action]")]
+        public IActionResult Country()
+        {
+            try
+            {
+                var data = _repositoryBase.ExecuteForDropdown("SP_GetCountryList");
                 CommonViewModel.IsSuccess = true;
                 CommonViewModel.StatusCode = ResponseStatusCode.Success;
                 CommonViewModel.Data = data;
@@ -333,33 +400,75 @@ namespace GeniBag_API.Controllers
                 CommonViewModel.IsSuccess = false;
                 CommonViewModel.StatusCode = ResponseStatusCode.Error;
                 CommonViewModel.Message = ex.Message;
-
-                string actionName = ControllerContext.RouteData.Values["action"]?.ToString();
-                string controllerName = ControllerContext.RouteData.Values["controller"]?.ToString();
-                string requestUrl = $"{Request?.Scheme}://{Request?.Host}{Request?.Path}{Request?.QueryString}";
-                string userAgent = Request?.Headers["User-Agent"].ToString(); //broser name and servion
-                string clientIp = HttpContext.Connection?.RemoteIpAddress?.ToString();
-                string requestPayload = null;
-                long? userId = AppHttpContextAccessor.JwtUserId;
-                var log = new ErrorLog
-                {
-                    ApplicationName = AppHttpContextAccessor.ApplicationName,
-                    ControllerName = controllerName + "_" + actionName,
-                    ErrorMessage = ex.Message,
-                    ErrorType = ex.GetType().FullName,
-                    StackTrace = ex.ToString(),
-                    RequestUrl = requestUrl,
-                    RequestPayload = requestPayload,
-                    UserAgent = userAgent,
-                    UserId = userId,
-                    ClientIP = clientIp,
-
-                    CreatedBy = User?.Identity?.Name
-                };
-
-                LogEntry.InsertLogEntry(log);
             }
             return Ok(CommonViewModel);
         }
+
+        [HttpGet("[Action]")]
+        public IActionResult State(string countryId)
+        {
+            try
+            {
+                if (!long.TryParse(countryId, out var selectedCountryId) || selectedCountryId <= 0)
+                {
+                    CommonViewModel.IsSuccess = true;
+                    CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                    CommonViewModel.Data = Array.Empty<Dropdownname>();
+                    return Ok(CommonViewModel);
+                }
+
+                var parameters = new[]
+                {
+                    new SqlParameter("@CountryId", selectedCountryId)
+                };
+                var data = _repositoryBase.ExecuteForDropdown("SP_GetStateList", parameters);
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = data;
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+            }
+            return Ok(CommonViewModel);
+        }
+
+        [HttpGet("[Action]")]
+        public IActionResult City(string countryId, string stateId)
+        {
+            try
+            {
+                if (!long.TryParse(countryId, out var selectedCountryId)
+                    || !long.TryParse(stateId, out var selectedStateId)
+                    || selectedCountryId <= 0
+                    || selectedStateId <= 0)
+                {
+                    CommonViewModel.IsSuccess = true;
+                    CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                    CommonViewModel.Data = Array.Empty<Dropdownname>();
+                    return Ok(CommonViewModel);
+                }
+
+                var parameters = new[]
+                {
+                    new SqlParameter("@CountryId", selectedCountryId),
+                    new SqlParameter("@StateId", selectedStateId)
+                };
+                var data = _repositoryBase.ExecuteForDropdown("SP_GetCityList", parameters);
+                CommonViewModel.IsSuccess = true;
+                CommonViewModel.StatusCode = ResponseStatusCode.Success;
+                CommonViewModel.Data = data;
+            }
+            catch (Exception ex)
+            {
+                CommonViewModel.IsSuccess = false;
+                CommonViewModel.StatusCode = ResponseStatusCode.Error;
+                CommonViewModel.Message = ex.Message;
+            }
+            return Ok(CommonViewModel);
+        }
+
     }
 }

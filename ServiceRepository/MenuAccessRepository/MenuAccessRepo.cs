@@ -1,10 +1,10 @@
-﻿using GeniBag_API.Infra;
-using GeniBag_API.Models;
+using GenieBagSolution.Infra;
+using GenieBagSolution.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using GeniBag_API.Infra;
+using GenieBagSolution.Infra;
 
-namespace GeniBag_API.ServiceRepository.MenuAccessRepository
+namespace GenieBagSolution.ServiceRepository.MenuAccessRepository
 {
 
     public interface IMenuAccessRepo
