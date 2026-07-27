@@ -15,6 +15,7 @@ const IndustryPage = lazy(() => import('./pages/configuration/industry/IndustryP
 const KeySkillsPage = lazy(() => import('./pages/configuration/key-skills/KeySkillsPage'));
 const CompaniesPage = lazy(() => import('./pages/companies/CompaniesPage'));
 const JobOpeningsPage = lazy(() => import('./pages/job-openings/JobOpeningsPage'));
+const RecruitmentPage = lazy(() => import('./pages/recruitment/RecruitmentPage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 const ChangePasswordPage = lazy(() => import('./pages/profile/ChangePasswordPage'));
 import { NotFoundPage, AccessDeniedPage } from './pages/errors/ErrorPages';
@@ -55,6 +56,7 @@ function App() {
 
         {/* Job Openings */}
         <Route path="/job-openings" element={<ProtectedRoute><AdminLayout><JobOpeningsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/candidates" element={<ProtectedRoute><AdminLayout><RecruitmentPage /></AdminLayout></ProtectedRoute>} />
 
         {/* Profile */}
         <Route path="/profile" element={<ProtectedRoute><AdminLayout><ProfilePage /></AdminLayout></ProtectedRoute>} />

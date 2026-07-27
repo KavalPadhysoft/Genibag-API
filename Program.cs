@@ -10,6 +10,7 @@ using GenieBagSolution.ServiceRepository.KeySkillsRepository;
 using GenieBagSolution.ServiceRepository.LovRepository;
 using GenieBagSolution.ServiceRepository.MenuAccessRepository;
 using GenieBagSolution.ServiceRepository.MenuRepository;
+using GenieBagSolution.ServiceRepository.RecruitmentRepository;
 using GenieBagSolution.ServiceRepository.RoleRepository;
 using GenieBagSolution.ServiceRepository.UserRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -116,6 +117,7 @@ builder.Services.AddScoped<IIndustryRepository, IndustryRepository>();
 builder.Services.AddScoped<IClientCompaniesRepository, ClientCompaniesRepository>();
 builder.Services.AddScoped<IJobOpeningsRepository, JobOpeningsRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IRecruitmentRepository, RecruitmentRepository>();
 builder.Services.AddScoped<ValidationService>();
 
 var app = builder.Build();

@@ -42,6 +42,7 @@ const DRAWER_WIDTH = 280;
 const COLLAPSED_WIDTH = 72;
 
 const HIDDEN_URLS = ['/profile', '/change-password'];
+const HIDDEN_RECRUITMENT_MENUS = ['candidate assignment', 'candidate assignments', 'candidateassignment', 'candidateassignments', 'interview', 'interviews', 'follow-up', 'follow-ups', 'followup', 'followups'];
 
 const iconMap: Record<string, React.ReactNode> = {
   dashboard: <DashboardIcon />,
@@ -115,10 +116,12 @@ function SidebarContent({ collapsed = false }: SidebarContentProps) {
     return HIDDEN_URLS.some((hidden) => normalizedUrl === hidden || normalizedUrl.startsWith(hidden + '/'));
   };
 
-  const renderMenuItem = (menu: SidebarMenu, level = 0) => {
-    if (isHiddenUrl(menu.url)) return null;
+  const isHiddenMenu = (menu: SidebarMenu) => HIDDEN_RECRUITMENT_MENUS.includes(menu.name.toLowerCase().trim()) || isHiddenUrl(menu.url);
 
-    const visibleChildren = menu.children?.filter((c) => !isHiddenUrl(c.url)) ?? [];
+  const renderMenuItem = (menu: SidebarMenu, level = 0) => {
+    if (isHiddenMenu(menu)) return null;
+
+    const visibleChildren = menu.children?.filter((child) => !isHiddenMenu(child)) ?? [];
     const hasChildren = visibleChildren.length > 0;
     const expanded = expandedIds.includes(menu.id);
     const active = menu.url && isActive(menu.url);
@@ -162,7 +165,7 @@ function SidebarContent({ collapsed = false }: SidebarContentProps) {
             {!collapsed && (
               <>
                 <ListItemText
-                  primary={menu.name}
+                  primary={menu.url === '/candidates' ? 'Candidate Recruitment' : menu.name}
                   primaryTypographyProps={{
                     fontSize: '0.875rem',
                     fontWeight: active || parentActive ? 600 : 400,
